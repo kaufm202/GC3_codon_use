@@ -186,44 +186,6 @@ write_cds_seqs <- function(species, genome_file, in_dir = "data/genomes/",
   cdsByTx <- cdsByTx[!is.na(names(cdsByTx))]  # Remove tx with name NA
   cdsByTx <- cdsByTx[!duplicated(names(cdsByTx))]  # Remove tx with duplicated name
   
-  # # Step 1: Flatten the GRangesList to get all exons
-  # flat_gr <- unlist(cdsByTx[45000:45100], use.names = FALSE)
-  # 
-  # # Step 2: Add transcript names back as metadata
-  # flat_gr$tx_id <- rep(names(cdsByTx), elementNROWS(cdsByTx))
-  # 
-  # # Step 3: Split by chromosome
-  # grl_by_chr <- split(flat_gr, seqnames(flat_gr))
-  # 
-  # # Step 4: Within each chromosome, regroup by transcript
-  # grl_chr_transcripts <- lapply(grl_by_chr, function(gr) {
-  #   split(gr, gr$tx_id)
-  # })
-  # 
-  # seqs_by_chr <- lapply(names(grl_chr_transcripts), function(chr) {
-  #   message("Processing ", chr)
-  #   extractTranscriptSeqs(fa, GRangesList(grl_chr_transcripts[[chr]]))
-  # })
-  
-  #tx_by_chr <- split(cdsByTx, seqnames(cdsByTx))
-  #seqs <- lapply(names(tx_by_chr), function(chr) {
-  #  extractTranscriptSeqs(fa, tx_by_chr[[chr]])
-  #})
-  
-  
-  # cdsByTx_df <- as.data.frame(cdsByTx)
-  # cdsByTx_df$start <- as.integer64(cdsByTx_df$start)
-  # cdsByTx_df$end <- as.integer64(cdsByTx_df$end)
-  # 
-  # cdsByTx2 <- makeGRangesListFromDataFrame(cdsByTx_df, split.field = "group_name")
-
-  # cdsByTx2 <- endoapply(cdsByTx[1:10], function(gr) {
-  #   ranges(gr) <- IRanges(
-  #     start = as.numeric(start(gr)),
-  #     end   = as.numeric(end(gr))
-  #   )
-  # })
-  
   ### Get coding sequences and nucleotide frequencies
   cds_seqs <- extractTranscriptSeqs(FA, cdsByTx)
   seqs <- RNAStringSet(gsub("T", "U", as.character(cds_seqs)))
@@ -1261,12 +1223,6 @@ write_deeper_ribo_results <- function(key, species, file_prefix = NA,
                             key = key, value = "ribo", trim_start_stop = T)
     rn_cai <- calculate_CAI(cds_seq[nchar(cds_seq) > 10], species = species,
                             key = key, value = "rna", trim_start_stop = T)
-    te_Mcai <- calculate_CAI(cds_seq[nchar(cds_seq) > 10], species = species,
-                            key = key, value = "TE", trim_start_stop = T, W = "max")
-    rb_Mcai <- calculate_CAI(cds_seq[nchar(cds_seq) > 10], species = species,
-                            key = key, value = "ribo", trim_start_stop = T, W = "max")
-    rn_Mcai <- calculate_CAI(cds_seq[nchar(cds_seq) > 10], species = species,
-                            key = key, value = "rna", trim_start_stop = T, W = "max")
     tai <- calculate_tAI(cds_seq[nchar(cds_seq) > 10], species = species, trim_start_stop = T)
   })
   
@@ -1298,40 +1254,6 @@ write_deeper_ribo_results <- function(key, species, file_prefix = NA,
   
   ribo <- cbind.data.frame(ribo, aas[match(ribo$tx_id, rownames(aas)),])
   message("OK")
-  
-  # Destabilizing motifs
-  message("Getting destabilizing motifs ... ", appendLF = F)
-  cds_seq2 <- gsub("U", "T", cds_seq)
-  
-  CrypSpl <- generate_all_seqs(c("MAGGTRAGT",
-                                "YYYYNTAGG"))  
-  nCrypSpl <- sapply(cds_seq2, function(x) {sum(str_count(as.character(x), CrypSpl))})
-  
-  nATTTA <- sapply(cds_seq2, function(x) {sum(str_count(as.character(x), "ATTTA"))})
-  nATAGAT <- sapply(cds_seq2, function(x) {sum(str_count(as.character(x), "ATAGAT"))})
-  
-  ribo$CrypSpl <- nCrypSpl[match(ribo$tx_id, names(nCrypSpl))]
-  ribo$ATTTA <- nATTTA[match(ribo$tx_id, names(nATTTA))]
-  ribo$ATAGAT <- nATAGAT[match(ribo$tx_id, names(nATAGAT))]
-  ribo$destab_sum <- ribo$CrypSpl + ribo$ATTTA + ribo$ATAGAT
-  message("OK")
-  
-  #ATrich <- generate_all_seqs("WWWWWW") 
-  #nATrich <- sapply(cds_seq2, function(x) {sum(str_count(as.character(x), ATrich))})
-  
-  # miRNA targets
-  # miR_file <- "data/random/miRNAs/arabidopsis_miRNAs.fa"
-  # miR_seqs <- readRNAStringSet(miR_file, format="fasta")
-  # miR_tars <- reverseComplement(miR_seqs[!duplicated(as.character(miR_seqs))])
-  # miR_dna <- DNAStringSet(gsub("U", "T", miR_tars))
-  # 
-  # mismatch <- 1
-  # miR_counts <- function(x) {
-  #   return(sum(sapply(miR_dna, function(p) countPattern(p, x, max.mismatch = mismatch))))
-  # }
-  # 
-  # cds_seq <- load_fasta(species, seq_type = "cds")
-  # sapply(cds_seq[1:100], miR_counts)
   
   # Final outputs
   message("Writing final outputs ... ", appendLF = F)
@@ -1567,18 +1489,13 @@ tRNAscan_cleanup <- function(species,
                  "dmel_mitochondrion_genome","Pltd","ChrC","Pt","chloroplast",
                  "Chloro","2micron","2-micron","2uM",
                  "Mt", "NC_001879.2", "NC_006581.1","ChrM","mitochondrion_genome")
-  # rare_cods <- c("GGC", "ACC", "GGG", "GGT", "GAC", "AAA", "ATT", "ATC", "ATG",
-  #                "GGA", "GCG", "GAG", "GAT", "ATA", "ACA")
-  rare_cods <- c("AAA", "ATA", "ACA", "ATG", "ATT", "ACT", "ATC")
+  rare_acods <- c("AAA", "ATA", "ACA", "ATG", "ATT", "ACT", "ATC")
   
   lc_species <- tolower(gsub(" ", "_", species))
   in_file <- sprintf("data/sequences/tRNA/%s_tRNAscan_out.tsv", lc_species)
   
   message("Processing tRNAscan-SE output from ", lc_species)
   tr <- load_trna_counts(lc_species, counts = "raw")
-  # tr <- read.table(in_file, sep = "\t", quote = "", fill = NA, row.names = NULL, skip = 3)
-  # colnames(tr) <- c("Chr", "Number", "Begin", "End", "aa", "anticod", "Int_Begin", "Int_End", "Score", "Note")
-  # tr$Chr <- trimws(tr$Chr)
   message("Initial count: ", nrow(tr))
   
   tr2 <- tr[!tr$Chr %in% circ_seqs,]
@@ -1598,7 +1515,7 @@ tRNAscan_cleanup <- function(species,
   message("iMet/Stop/NNN filtered: ", nrow(tr3) - nrow(tr4))
   
   if (rare_anticod_filter) {
-    tr5 <- tr4[!tr4$anticod %in% rare_cods,]
+    tr5 <- tr4[!tr4$anticod %in% rare_acods,]
     message("Bad anticodon filtered: ", nrow(tr4) - nrow(tr5))
   } else {
     tr5 <- tr4
@@ -1608,40 +1525,6 @@ tRNAscan_cleanup <- function(species,
 
   tr6 <- tr5[tr5$repeats < 5,]
   message("Repeat filter removed: ", nrow(tr5) - nrow(tr6))
-  
-  # modifications for inidividual species with outliers
-  # if (species == "Torreya grandis") {
-  #   # Targets : Ala-AGC : filter down extraordinarily high number
-  #   n <- nrow(tr6)
-  #   tr6 <- tr6[!(tr6$anticod == "AGC" & tr6$Score < 60),]
-  #   tr6 <- tr6[!(tr6$anticod == "CAT" & tr6$Score < get_dip_values(tr6$Score[tr6$anticod == "CAT"])),]
-  #   message(species, " manual filter removed: ", n - nrow(tr6))
-  # } else if (species == "Zea mays") {
-  #   # filter down outliers with bimodal Score distribution
-  #   n <- nrow(tr6)
-  #   tr6 <- tr6[!(tr6$aa == "Lys" & tr6$Score < get_dip_values(tr6$Score[tr6$aa == "Lys"])),]
-  #   tr6 <- tr6[!(tr6$aa == "Asp" & tr6$Score < get_dip_values(tr6$Score[tr6$aa == "Asp"])[2]),]
-  #   tr6 <- tr6[!(tr6$aa == "Met" & tr6$Score < get_dip_values(tr6$Score[tr6$aa == "Met"])),]
-  #   message(species, " manual filter removed: ", n - nrow(tr6))
-  # } else if (species == "Adiantum capillus-veneris") {
-  #   # Targets : CAT-Met, TGC-Ala, GTC-Asp, GTT-Asn
-  #   n <- nrow(tr6)
-  #   tr6 <- tr6[tr6$repeats == 1,]
-  #   tr6 <- tr6[!(tr6$anticod == "CAT" & tr6$Score < get_dip_values(tr6$Score[tr6$anticod == "CAT"])),]
-  #   tr6 <- tr6[!(tr6$anticod == "TGC" & tr6$Score < get_dip_values(tr6$Score[tr6$anticod == "TGC"])),]
-  #   message(species, " manual filter removed: ", n - nrow(tr6))
-  # } else if (species == "Wolffia australiana") {
-  #   # Targets : CAT-Met
-  #   n <- nrow(tr6)
-  #   tr6 <- tr6[!(tr6$anticod == "CAT" & tr6$Score < get_dip_values(tr6$Score[tr6$anticod == "CAT"])),]
-  #   message(species, " manual filter removed: ", n - nrow(tr6))
-  # } else if (species == "Thuja plicata") {
-  #   # Targets : Val, Asp-GTC
-  #   n <- nrow(tr6)
-  #   tr6 <- tr6[!(tr6$aa == "Val" & tr6$Score < get_dip_values(tr6$Score[tr6$aa == "Val"])[1]),]
-  #   tr6 <- tr6[!(tr6$anticod == "GTC" & tr6$Score < 70 & tr6$repeats > 1),]
-  #   message(species, " manual filter removed: ", n - nrow(tr6))
-  # }
 
   tr6$count <- 1
   tr7 <- aggregate(tr6$count, by = list(anticod = tr6$anticod), FUN = sum)
@@ -1663,16 +1546,8 @@ tRNAscan_cleanup <- function(species,
       tr12$x[tr12$anticod %in% outs] <- max(tr12$x[!tr12$anticod %in% outs])
       sd <- sd(tr12$x)
       max_lim <- mean(tr12$x[tr12$x != max(tr12$x)]) + 2*sd
-      #grubbs <- grubbs.test(tr12$x[!tr12$anticod %in% outs])
     }
-    # while (grubbs$p.value <= 0.05 & grepl("highest", grubbs$alternative)) {
-    #   if_outs <- TRUE
-    #   bad_ant <- tr12$anticod[tr12$x == max(tr12$x) & !tr12$anticod %in% outs]
-    #   outs <- c(outs, bad_ant)
-    #   tr12$x[tr12$x == max(tr12$x)] <- max(tr12$x[tr12$x != max(tr12$x)])
-    #   grubbs <- grubbs.test(tr12$x[!tr12$anticod %in% outs])
-    # }
-    # 
+
     if (if_outs) message("Anticodon outliers reduced to ",
                          max(tr12$x), ": ", paste0(outs, sep = " "))
   } else {
@@ -1723,23 +1598,6 @@ tRNAscan_cleanup <- function(species,
   tr10$aaa <- CodAA$aaa[match(tr10$codon, CodAA$codon)]
   tr10 <- tr10[,c(1, 4, 5, 2, 3)]
   tr10 <- tr10[match(cod_order[!cod_order %in% c("TAG", "TGA", "TAA")], tr10$codon),]
-  
-  # # Remove Reduce outliers
-  # outs <- c()
-  # grubbs <- grubbs.test(tr10$W)
-  # while (grubbs$p.value <= 0.05 & grepl("highest", grubbs$alternative)) {
-  #   outs <- unique(c(outs, tr10$codon[tr10$W == max(tr10$W)]))
-  #   tr10$W[tr10$W == max(tr10$W)] <- max(tr10$W[tr10$W != max(tr10$W)])
-  #   grubbs <- grubbs.test(tr10$W[!tr10$codon %in% outs])
-  #   
-  #   message("Yes")
-  # }
-  
-  #while (grubbs.test(tr10$relW)$p.value <= 0.05) {
-  outs_temp <- tr10[!tr10$codon %in% outs,]
-  
-  max(tr7$x[tr7$x != max(tr7$x)])
-  #}
   
   out_file1 <- sprintf("data/sequences/tRNA/%s_tRNAscan_clean.tsv", lc_species)
   out_file2 <- sprintf("data/sequences/tRNA/%s_anticodon_counts.tsv", lc_species)
@@ -2073,8 +1931,6 @@ plot_GC3_v_TE_violin <- function(key, species,
   df$cds3 <- cds3$sum[match(df$tx_id, rownames(cds3))]
   df$tpm_rna <- ribo$tpm_rna[match(df$tx_id, ribo$tx_id)]
   df$log2rna <- log2(df$tpm_rna / min(df$tpm_rna))
-  df$tpm_rna[df$te_group == "all"] <- 1
-  df$log2rna[df$te_group == "all"] <- 1
 
   # Plot violin plot with internal boxplot
   p_c3_vi <- ggplot(df[df$te_group %in% c("all", "low", "high"),], aes(x = te_group, y = cds3, fill = te_group)) +
@@ -2094,7 +1950,6 @@ plot_GC3_v_TE_violin <- function(key, species,
           axis.text.y = element_text(size = 10, color = "black"),
           axis.text.x = element_text(size = 10,face = "bold", color = "black",
                                      angle = 90, hjust = 1))
-  p_c3_vi
   
   # statistics
   data <- list(all_med = median(df$cds3[df$te_group == "all"]),
@@ -2350,9 +2205,6 @@ nuc3_content_v_TE <- function(key, species, nucs = c("G", "C")) {
   ribo2$group <- "all"
   ribo2 <- rbind(ribo2, ribo)
   ribo2 <- ribo2[ribo2$group != "mid",]
-  
-  ribo3 <- load_ribo(key)
-  ribo3$cds3 <- cds3$sum[match(ribo3$tx_id, rownames(cds3))]
   
   message(sprintf("Medians:\nAll: %.2f\tLow TE: %.2f\tHigh TE: %.2f",
                   median(ribo2$cds3[ribo2$group == "all"])*100,
