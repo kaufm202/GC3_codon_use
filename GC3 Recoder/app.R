@@ -1,5 +1,6 @@
 #This is a shiny app for recoding CDS to change the GC3 levels
-library(shiny)
+
+ library(shiny)
 library(dplyr)
 library(shinyjs)
 
@@ -27,6 +28,7 @@ aa_codons_std <- list(
   "V" = c("GTT", "GTC", "GTA", "GTG"),
   "*" = c("TAA", "TAG", "TGA")
 )
+
 # Codon to AA (for GC3 mode)
 codon_to_aa_std <- list()
 for (aa in names(aa_codons_std)) {
@@ -34,6 +36,7 @@ for (aa in names(aa_codons_std)) {
     codon_to_aa_std[[cod]] <- aa
   }
 }
+
 # GC3 and non-GC3 codons per AA (for GC3 mode)
 gc3_codons_std <- list()
 non_gc3_codons_std <- list()
@@ -95,7 +98,22 @@ ui <- fluidPage(
       fluidRow(
         column(12,
                h4("Method 2: Codon Frequency"),
-               fileInput("codon_file", "Upload Codon Frequency CSV or TSV (columns: codon, aa, per1000):")
+               
+               # --- CUSTOM LAYOUT START ---
+               # 1. The Label
+               tags$strong("Upload Codon Frequency CSV or TSV (columns: codon, aa, per1000):"),
+               tags$br(),
+               
+               # 2. The Link (Small margin bottom to separate from Browse button)
+               tags$div(style="margin-bottom: 5px;",
+                 a(href = "https://github.com/kaufm202/GC3_codon_use/tree/main/GC3%20Recoder", 
+                   "Maize codon frequency example", 
+                   target = "_blank")
+               ),
+               
+               # 3. The Input (label=NULL avoids duplication)
+               fileInput("codon_file", label = NULL)
+               # --- CUSTOM LAYOUT END ---
         )
       ),
       selectizeInput("enzymes", "Protect Restriction Enzyme sites for:", choices = common_enzymes, multiple = TRUE),
