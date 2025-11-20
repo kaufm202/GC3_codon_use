@@ -1,6 +1,6 @@
 #This is a shiny app for recoding CDS to change the GC3 levels
 
- library(shiny)
+library(shiny)
 library(dplyr)
 library(shinyjs)
 
