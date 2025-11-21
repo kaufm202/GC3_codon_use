@@ -16,3 +16,12 @@ Contains an R file that contains functions for processing genomic data and for f
 
 #### GC3 Recoder
 Contains the code used to run the GC3 Recoder Shiny app.
+
+Steps to use GC3 recorder:
+<img width="347" height="393" alt="image" src="https://github.com/user-attachments/assets/d52d718e-e7c2-4c4c-a90b-1fcbfd5d62f3" />
+
+Understand GC3 recorder output:
+<img width="649" height="390" alt="image" src="https://github.com/user-attachments/assets/7a797ae5-0701-4bba-a749-ad3a6fd6241d" />
+
+
+
