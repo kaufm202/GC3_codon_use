@@ -15,7 +15,7 @@ Contains several scripts for miscellaneous analyses, including motif analysis, r
 Contains an R file that contains functions for processing genomic data and for further processing of Ribo-seq/RNA-seq, orthologs/homologs, and tRNA data for the 80 species analyzed in this study. 
 
 #### GC3 Recoder
-Contains the code used to run the GC3 Recoder Shiny app.
+Contains the code used to run the GC3 Recoder Shiny app. You also use it by copying and pasting the code to your R console or RStudio.
 
 ***Steps to use GC3 recorder:***  
 <img width="347" height="393" alt="image" src="https://github.com/user-attachments/assets/d52d718e-e7c2-4c4c-a90b-1fcbfd5d62f3" />
