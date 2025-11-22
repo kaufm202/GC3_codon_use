@@ -19,9 +19,10 @@ The folder contains the code used to run the GC3 Recoder Shiny app. You also use
 The app is deployed at: [GC3 Recoder site](https://larrywu.shinyapps.io/GC3-recoder/)  
 * The codon frequency table needs 3 columns for codon, aa and per1000. See the [mazie_high_TE_codons.csv](https://github.com/kaufm202/GC3_codon_use/edit/main/README.md#:~:text=maize_high_TE_codons.csv) for detail.
 ***Steps to use GC3 recoder:***  
-<img width="347" height="393" alt="image" src="https://github.com/user-attachments/assets/d52d718e-e7c2-4c4c-a90b-1fcbfd5d62f3" />
+<img width="347" height="393" alt="image" src="https://github.com/user-attachments/assets/d52d718e-e7c2-4c4c-a90b-1fcbfd5d62f3" />  
 
 ***Understand GC3 recoder output:***  
+The result shows up after you click "Recode" bottom shown above.
 <img width="649" height="390" alt="image" src="https://github.com/user-attachments/assets/7a797ae5-0701-4bba-a749-ad3a6fd6241d" />
 
 
