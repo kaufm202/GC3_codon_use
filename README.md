@@ -16,8 +16,9 @@ Contains an R file that contains functions for processing genomic data and for f
 
 #### GC3 Recoder
 The folder contains the code used to run the GC3 Recoder Shiny app. You also use it by copying and pasting the code to your R console or RStudio.  
-The app is deployed at: [GC3 Recoder site](https://larrywu.shinyapps.io/GC3-recoder/)  
+The app is deployed at: [GC3 Recoder site](https://larrywu.shinyapps.io/GC3-recoder/)   
 * The codon frequency table needs 3 columns for codon, aa and per1000. See the [mazie_high_TE_codons.csv](https://github.com/kaufm202/GC3_codon_use/edit/main/README.md#:~:text=maize_high_TE_codons.csv) for detail.
+  
 ***Steps to use GC3 recoder:***  
 <img width="347" height="393" alt="image" src="https://github.com/user-attachments/assets/d52d718e-e7c2-4c4c-a90b-1fcbfd5d62f3" />  
 
